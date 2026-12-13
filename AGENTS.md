@@ -1,0 +1,6 @@
+# Maintaining the ASUS NumberPad overlay
+
+- Follow [Gentoo Overlay Standard v0.6](https://github.com/vovanbl411/gentoo-overlay-standard/blob/6873ecfe3765c95a1d258d8f0f32f8048b2b50b2/STANDARD.md) and the [Noctalia reference](https://github.com/vovanbl411/noctalia-overlay/tree/fb1a3d6c01e1a3419f2aa6c0d17c6d59146e7023). Use accepted `main` ebuilds, Manifests, patches and upstream releases as packaging evidence.
+- Rotate only the stable driver, retaining the exact previous current revision and its shutdown patch. Update both README tables. Maintain `dev-python/python-periphery` separately by hand. Seek owner review for packaging, access, service, automation or policy changes. Never change host permissions or activate the service as part of validation.
+- Run `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`, both-package pkgcheck and `git diff --check`. Follow [automation](docs/AUTOMATION.en.md) and [owner acceptance](docs/CI_AND_SECURITY.en.md) for package updates. Record failures and skipped checks.
+- Only trusted Publish may create an absent candidate branch and Draft PR. Do not overwrite branches, bypass checks or merge. The owner verifies the exact head, hardware and shutdown behavior and controls recovery and merge.

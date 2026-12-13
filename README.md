@@ -1,10 +1,12 @@
-# ASUS NumberPad overlay
+# Оверлей ASUS NumberPad
 
-This overlay packages the upstream Python driver and its `dev-python/python-periphery` dependency. It targets Wayland. Version 7.3.0 was manually tested on one ASUE1410:01 04F3:3230 device with the b7402 layout, Python 3.14 and Umbriel; this does not establish compatibility with other devices.
+[English](README.en.md)
 
-## Install
+Оверлей содержит Python-драйвер и его зависимость `dev-python/python-periphery` для Wayland. Версия 7.3.0 проверена вручную на одном устройстве ASUE1410:01 04F3:3230 с раскладкой b7402, Python 3.14 и Umbriel. Совместимость с другими устройствами не подтверждена.
 
-Add this repository to `/etc/portage/repos.conf/asus-numberpad-overlay.conf`, replacing the path with your checkout:
+## Установка
+
+Добавьте репозиторий в `/etc/portage/repos.conf/asus-numberpad-overlay.conf`, указав путь к своей рабочей копии:
 
 ```ini
 [asus-numberpad-overlay]
@@ -12,21 +14,21 @@ location = /path/to/asus-numberpad-overlay
 masters = gentoo
 ```
 
-Accept the appropriate unstable keywords for both packages and select a common Python target, then run:
+Разрешите нужные нестабильные ключевые слова для обоих пакетов и выберите общую версию Python. Затем выполните:
 
 ```sh
 sudo emerge --ask sys-apps/asus-numberpad-driver
 ```
 
-## Device access
+## Доступ к устройствам
 
-The user service reads the touchpad and keyboard input event devices and creates a virtual input device through `/dev/uinput`. It also needs read/write access to the touchpad's hidraw node. The driver falls back to the corresponding I²C bus if hidraw is unavailable; bus access exposes every device on that bus. Input access can expose keystrokes and uinput can inject them. Grant access only to the trusted service user and the necessary devices. Do not grant access to all hidraw or I²C nodes.
+Пользовательская служба читает события тачпада и клавиатуры и создаёт виртуальное устройство через `/dev/uinput`. Ей также нужен доступ на чтение и запись к узлу hidraw тачпада. Если hidraw недоступен, драйвер использует соответствующую шину I²C; доступ к ней открывает все устройства на этой шине. Чтение событий может раскрыть нажатия клавиш, а uinput позволяет вводить их программно. Предоставляйте доступ только доверенному пользователю службы и лишь к нужным устройствам. Не открывайте все узлы hidraw или I²C.
 
-Identify the actual touchpad, keyboard and hidraw devices using `/proc/bus/input/devices` and `udevadm info --attribute-walk --name=/dev/...`. Device numbers can change. Arrange device-specific udev rules or ACLs for the selected devices and uinput; ACLs applied directly to device nodes normally disappear when devices are recreated. Rules must match stable hardware attributes for your machine. If hidraw works, I²C access is not required. Reloading rules and assigning groups or ACLs are administrator actions and are not performed by this package.
+Определите устройства через `/proc/bus/input/devices` и `udevadm info --attribute-walk --name=/dev/...`. Номера устройств меняются. Настройте адресные правила udev или ACL для выбранных устройств и uinput; ACL на самих узлах обычно исчезают при их пересоздании. Используйте стабильные атрибуты оборудования. При работающем hidraw доступ к I²C не нужен. Перезагрузка правил, назначение групп и ACL — действия администратора, пакет их не выполняет.
 
-## Configure and run
+## Настройка и запуск
 
-Choose a layout from `/usr/share/asus-numberpad-driver/layouts`. `b7402` is the tested choice for the device above, not a default for every machine. Create a writable configuration directory and a service environment file; use an absolute path without spaces and retain the trailing slash:
+Выберите раскладку в `/usr/share/asus-numberpad-driver/layouts`. `b7402` проверена на указанном устройстве, но не универсальна. Создайте доступный для записи каталог настроек и файл окружения службы. Используйте абсолютный путь без пробелов с завершающим слешем:
 
 ```sh
 mkdir -p "$HOME/.config/asus-numberpad-driver"
@@ -36,7 +38,7 @@ NUMBERPAD_CONFIG_DIR=$HOME/.config/asus-numberpad-driver/
 EOF2
 ```
 
-The driver creates `numberpad_dev` there. Start the service from the compositor's startup configuration after the Wayland display is ready and the session environment is set. Configure the compositor to run the following shell sequence in the graphical session; the exact startup entry syntax depends on the compositor:
+Драйвер создаст там `numberpad_dev`. Запускайте службу из настроек автозапуска композитора после готовности дисплея Wayland и окружения сеанса. Настройте выполнение следующей последовательности в графическом сеансе; синтаксис зависит от композитора:
 
 ```sh
 : "${WAYLAND_DISPLAY:?}" "${XDG_RUNTIME_DIR:?}" "${DBUS_SESSION_BUS_ADDRESS:?}"
@@ -45,43 +47,25 @@ test "${XDG_SESSION_TYPE:-}" = wayland &&
   systemctl --user start asus-numberpad-driver.service
 ```
 
-Run the sequence as a shell command, such as `sh -c '…'` if the compositor expects a single command. The variables must be present in that startup process; check the user manager's environment with `systemctl --user show-environment`. The service has no enable target and is not started on installation. To stop it at session exit, configure a compositor shutdown action to run `systemctl --user stop asus-numberpad-driver.service`, or stop it manually. Check its log with `journalctl --user -u asus-numberpad-driver.service -b`.
+Если нужна одна команда, используйте `sh -c '…'`. Переменные должны быть доступны процессу автозапуска; проверьте окружение менеджера командой `systemctl --user show-environment`. У службы нет цели для enable, установка её не запускает. При завершении сеанса выполните `systemctl --user stop asus-numberpad-driver.service` из композитора или вручную. Журнал: `journalctl --user -u asus-numberpad-driver.service -b`.
 
-## Remove
+## Удаление
 
 ```sh
 systemctl --user stop asus-numberpad-driver.service
 sudo emerge --ask --depclean sys-apps/asus-numberpad-driver
 ```
 
-Review the depclean selection. Remove the user configuration and any device access rules separately if no longer needed.
+Проверьте список depclean. При необходимости отдельно удалите настройки пользователя и правила доступа к устройствам.
 
-## Packaged versions
+## Версии пакета
 
 <!-- numberpad-versions:start -->
-| Package | Current | Fallback |
+| Пакет | Текущая версия | Резервная версия |
 | --- | --- | --- |
 | sys-apps/asus-numberpad-driver | 7.3.0 | — |
 <!-- numberpad-versions:end -->
 
-## Release automation
+## Автоматизация релизов
 
-CI checks both packages. The watcher runs daily at 06:17 UTC; its manual
-`workflow_dispatch` also offers a dry run. Both inspect stable upstream releases. An update is prepared in an isolated Gentoo container and,
-if validation succeeds, published as a draft pull request for manual review.
-The current ebuild and shutdown patch remain as fallback; the previous
-fallback is removed when a third version is prepared. `python-periphery` is
-updated manually. CI runs for a pull request created with `GITHUB_TOKEN`
-require approval in GitHub before they start. A leftover automation branch without an open pull request
-must be reviewed and removed manually before another update can be prepared.
-
-The watcher compares upstream license, requirements, installer and Nix files,
-common packaging manifests, and imports in `numberpad.py` against the current
-release. Changes stop automation for manual packaging review. These checks
-cannot detect every dependency, license, installation or behavioral change,
-including dynamic imports, changes in other Python files, and installation
-instructions in upstream README files. The comparison resolves the current
-version tag at run time and does not detect an earlier move of that tag. Portage prepare
-checks whether the existing patch applies, and Python compilation checks
-syntax; neither proves the patch still works correctly. Review upstream changes,
-packaging and the patch, and test on actual hardware before merging the draft.
+[Gentoo Overlay Standard v0.6](https://github.com/vovanbl411/gentoo-overlay-standard/blob/6873ecfe3765c95a1d258d8f0f32f8048b2b50b2/STANDARD.md). Ежедневный поиск (06:17 UTC) или ручной запуск позволяет подготовить стабильный релиз драйвера и открыть Draft PR. Сохраняйте текущий ebuild с патчем завершения работы как резервный; удаляйте только прежнюю резервную версию. Обновляйте `python-periphery` вручную. До слияния проверьте точный коммит PR и работу на реальном оборудовании. См. [автоматизацию](docs/AUTOMATION.md) и [CI, приёмку и восстановление](docs/CI_AND_SECURITY.md).
