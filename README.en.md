@@ -63,7 +63,7 @@ Review the depclean selection. Remove the user configuration and any device acce
 <!-- numberpad-versions:start -->
 | Package | Current | Fallback |
 | --- | --- | --- |
-| sys-apps/asus-numberpad-driver | 7.3.0 | — |
+| sys-apps/asus-numberpad-driver | 7.3.1 | 7.3.0 |
 <!-- numberpad-versions:end -->
 
 ## Release automation

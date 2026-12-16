@@ -63,7 +63,7 @@ sudo emerge --ask --depclean sys-apps/asus-numberpad-driver
 <!-- numberpad-versions:start -->
 | Пакет | Текущая версия | Резервная версия |
 | --- | --- | --- |
-| sys-apps/asus-numberpad-driver | 7.3.0 | — |
+| sys-apps/asus-numberpad-driver | 7.3.1 | 7.3.0 |
 <!-- numberpad-versions:end -->
 
 ## Автоматизация релизов
