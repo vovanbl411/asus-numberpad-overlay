@@ -1,0 +1,23 @@
+--- a/numberpad.py
++++ b/numberpad.py
+@@ -3320,6 +3320,7 @@
+ 
+ signal.signal(signal.SIGUSR1, signal_handler)
+ 
++exit_status = 1
+ try:
+ 
+     if GLIB_AVAILABLE:
+@@ -3414,9 +3415,11 @@
+ 
+     listening_touchpad_events_started = True
+     listen_touchpad_events()
++except KeyboardInterrupt:
++    exit_status = 0
+ except:
+     log.exception("Listening touchpad events unexpectedly failed")
+ finally:
+     cleanup()
+     log.info("Exiting")
+-    sys.exit(1)
++    sys.exit(exit_status)
